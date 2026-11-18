@@ -1,300 +1,402 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useBikes } from '../context/BikeContext';
 import { getImageUrl } from '../services/apiService';
 
 export default function HomePage() {
   const { bikes, settings, isLoading } = useBikes();
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    const target = (location.state as { scrollTo?: string } | null)?.scrollTo;
+    if (target) {
+      const timer = setTimeout(() => {
+        document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [location.state]);
 
   const phoneClean = settings.phone.replace(/[^0-9+]/g, '');
+  const minPrice = bikes.length > 0 ? Math.min(...bikes.map(b => b.pricePerWeek)).toLocaleString() : '4 000';
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-paper flex items-center justify-center">
         <div className="text-center">
-          <i className="fas fa-bicycle text-green-400 text-4xl mb-4 animate-pulse"></i>
-          <p className="text-gray-400">Загрузка...</p>
+          <div className="w-16 h-16 bg-volt rounded-2xl flex items-center justify-center mx-auto mb-4 animate-pulse -rotate-3">
+            <i className="fas fa-bolt text-ink text-2xl"></i>
+          </div>
+          <p className="text-ink/50 font-medium">Загружаем байки…</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
-      {/* Navigation */}
-      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all ${isScrolled ? 'bg-gray-900/95 backdrop-blur-md shadow-lg' : 'bg-transparent'}`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 md:h-20">
-            <div className="flex items-center gap-2">
-              <div className="w-10 h-10 bg-gradient-to-br from-green-400 to-emerald-600 rounded-xl flex items-center justify-center">
-                <i className="fas fa-bolt text-white text-lg"></i>
+    <div>
+      {/* Hero */}
+      <section className="relative overflow-hidden pt-28 md:pt-36 pb-16 md:pb-24">
+        <div className="absolute -top-24 -right-24 w-96 h-96 bg-volt/40 rounded-full blur-3xl"></div>
+        <div className="absolute top-1/2 -left-32 w-80 h-80 bg-volt/25 rounded-full blur-3xl"></div>
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <div className="inline-flex items-center gap-2 bg-white border border-ink/10 rounded-full px-4 py-2 mb-6 shadow-sm">
+                <span className="w-2 h-2 bg-volt-dark rounded-full animate-pulse"></span>
+                <span className="text-xs font-semibold uppercase tracking-wide text-ink/70">
+                  Краснодар · {settings.address.replace('г. Краснодар, ', '')}
+                </span>
               </div>
-              <div>
-                <span className="text-xl font-bold bg-gradient-to-r from-green-400 to-emerald-300 bg-clip-text text-transparent">ЭКСПЕРТ</span>
-                <span className="text-xl font-bold text-white ml-1">БАЙК</span>
+
+              <h1 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl xl:text-[3.4rem] leading-[1.15] uppercase mb-6">
+                Электровелосипеды<br />
+                <span className="hl">в аренду</span> и<br />
+                <span className="text-ink/80">ремонт за 1 день</span>
+              </h1>
+
+              <p className="text-ink/60 text-lg mb-8 max-w-md">
+                Мощные электробайки для города, парков и работы курьером.
+                Забронируй по телефону — заберёшь сегодня же.
+              </p>
+
+              <div className="flex flex-col sm:flex-row gap-3 mb-10">
+                <a
+                  href="#bikes"
+                  onClick={(e) => { e.preventDefault(); document.getElementById('bikes')?.scrollIntoView({ behavior: 'smooth' }); }}
+                  className="inline-flex items-center justify-center gap-2 bg-volt text-ink px-7 py-4 rounded-full font-bold transition-all hover:bg-volt-dark min-h-[52px]"
+                >
+                  <i className="fas fa-bicycle"></i>
+                  Выбрать байк
+                </a>
+                <Link
+                  to="/repair"
+                  className="inline-flex items-center justify-center gap-2 border-2 border-ink/15 hover:border-ink px-7 py-4 rounded-full font-bold transition-all min-h-[52px]"
+                >
+                  <i className="fas fa-wrench"></i>
+                  Ремонт
+                </Link>
+              </div>
+
+              <div className="flex gap-8 sm:gap-12">
+                <div>
+                  <div className="font-display font-bold text-2xl sm:text-3xl">{bikes.length}</div>
+                  <div className="text-ink/50 text-sm">моделей в парке</div>
+                </div>
+                <div>
+                  <div className="font-display font-bold text-2xl sm:text-3xl">{minPrice}₽</div>
+                  <div className="text-ink/50 text-sm">аренда в неделю</div>
+                </div>
+                <div>
+                  <div className="font-display font-bold text-2xl sm:text-3xl">24 ч</div>
+                  <div className="text-ink/50 text-sm">срочный ремонт</div>
+                </div>
               </div>
             </div>
 
-            <div className="hidden md:flex items-center gap-6">
-              <a href="#bikes" className="text-gray-300 hover:text-green-400 transition-colors text-sm font-medium">Велосипеды</a>
-              <a href="#/repair" className="text-gray-300 hover:text-green-400 transition-colors text-sm font-medium">Ремонт</a>
-              <a href="#/couriers" className="text-gray-300 hover:text-green-400 transition-colors text-sm font-medium">Курьерам</a>
-              <a href="#/blog" className="text-gray-300 hover:text-green-400 transition-colors text-sm font-medium">Блог</a>
-              <a href="#contacts" className="text-gray-300 hover:text-green-400 transition-colors text-sm font-medium">Контакты</a>
-              <a href={`tel:${phoneClean}`} className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-all shadow-lg">
-                <i className="fas fa-phone mr-2"></i>Позвонить
-              </a>
-            </div>
-
-            <button className="md:hidden text-white text-2xl" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-              <i className={`fas ${mobileMenuOpen ? 'fa-times' : 'fa-bars'}`}></i>
-            </button>
-          </div>
-        </div>
-
-        {mobileMenuOpen && (
-          <div className="md:hidden bg-gray-900/98 backdrop-blur-md border-t border-gray-800">
-            <div className="px-4 py-4 space-y-3">
-              <a href="#bikes" onClick={() => setMobileMenuOpen(false)} className="block text-gray-300 hover:text-green-400 py-2">Велосипеды</a>
-              <a href="#/repair" onClick={() => setMobileMenuOpen(false)} className="block text-gray-300 hover:text-green-400 py-2">Ремонт</a>
-              <a href="#/couriers" onClick={() => setMobileMenuOpen(false)} className="block text-gray-300 hover:text-green-400 py-2">Курьерам</a>
-              <a href="#/blog" onClick={() => setMobileMenuOpen(false)} className="block text-gray-300 hover:text-green-400 py-2">Блог</a>
-              <a href="#contacts" onClick={() => setMobileMenuOpen(false)} className="block text-gray-300 hover:text-green-400 py-2">Контакты</a>
-              <a href={`tel:${phoneClean}`} className="block bg-gradient-to-r from-green-500 to-emerald-600 text-white px-5 py-3 rounded-full text-center font-semibold mt-4">
-                <i className="fas fa-phone mr-2"></i>Позвонить
-              </a>
-            </div>
-          </div>
-        )}
-      </nav>
-
-      {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center overflow-hidden pt-20">
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900"></div>
-        <div className="absolute inset-0 opacity-30">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-green-500/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
-        </div>
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
-          <div className="inline-flex items-center gap-2 bg-green-500/10 border border-green-500/20 rounded-full px-4 py-2 mb-6">
-            <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-            <span className="text-green-400 text-sm font-medium">Аренда и ремонт в Краснодаре</span>
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight mb-6">
-            <span className="text-white">Электровелосипеды</span>
-            <br />
-            <span className="bg-gradient-to-r from-green-400 via-emerald-400 to-cyan-400 bg-clip-text text-transparent">в аренду</span>
-            <br />
-            <span className="text-white text-3xl sm:text-4xl lg:text-5xl">от {bikes.length > 0 ? Math.min(...bikes.map(b => b.pricePerWeek)).toLocaleString() : '4000'}₽/неделя</span>
-          </h1>
-
-          <p className="text-gray-400 text-lg mb-8 max-w-2xl mx-auto">
-            Мощные, стильные и экологичные электровелосипеды для города и природы.
-            Забирайте сегодня — покоряйте дороги уже завтра!
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 mb-10 justify-center">
-            <a href="#bikes" className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white px-8 py-4 rounded-full text-lg font-bold transition-all shadow-xl hover:scale-105 min-h-[48px] flex items-center justify-center">
-              <i className="fas fa-bicycle mr-2"></i>Выбрать велосипед
-            </a>
-            <a href="#/repair" className="border-2 border-gray-600 hover:border-green-500 text-white px-8 py-4 rounded-full text-lg font-bold transition-all hover:bg-green-500/5 min-h-[48px] flex items-center justify-center">
-              <i className="fas fa-wrench mr-2"></i>Ремонт
-            </a>
-          </div>
-
-          <div className="grid grid-cols-3 gap-6 max-w-md mx-auto">
-            <div>
-              <div className="text-2xl font-bold text-green-400">{bikes.length}</div>
-              <div className="text-gray-500 text-sm">моделей</div>
-            </div>
-            <div>
-              <div className="text-2xl font-bold text-green-400">{bikes.length > 0 ? Math.min(...bikes.map(b => b.pricePerWeek)).toLocaleString() : '4000'}₽</div>
-              <div className="text-gray-500 text-sm">от / неделя</div>
-            </div>
-            <div>
-              <div className="text-2xl font-bold text-green-400">1 день</div>
-              <div className="text-gray-500 text-sm">ремонт</div>
+            {/* Визуал */}
+            <div className="relative hidden lg:block">
+              <div className="relative bg-ink rounded-[2.5rem] p-10 rotate-2 hover:rotate-0 transition-transform duration-500">
+                <div className="bg-volt rounded-[2rem] aspect-[4/3] flex items-center justify-center relative overflow-hidden">
+                  <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle, #131710 1.5px, transparent 1.5px)', backgroundSize: '22px 22px' }}></div>
+                  <i className="fas fa-bicycle text-ink text-[10rem]"></i>
+                </div>
+                <div className="absolute -bottom-5 -left-5 bg-white rounded-2xl px-5 py-4 shadow-xl -rotate-3">
+                  <div className="flex items-center gap-2">
+                    <i className="fas fa-battery-three-quarters text-volt-dark text-xl"></i>
+                    <div>
+                      <div className="font-display font-bold text-sm">60 км</div>
+                      <div className="text-ink/50 text-xs">запас хода</div>
+                    </div>
+                  </div>
+                </div>
+                <div className="absolute -top-5 -right-3 bg-white rounded-2xl px-5 py-4 shadow-xl rotate-3">
+                  <div className="flex items-center gap-2">
+                    <i className="fas fa-gauge-high text-volt-dark text-xl"></i>
+                    <div>
+                      <div className="font-display font-bold text-sm">45 км/ч</div>
+                      <div className="text-ink/50 text-xs">макс. скорость</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Bikes Section */}
-      <section id="bikes" className="py-20 relative">
+      {/* Бегущая строка */}
+      <div className="bg-ink text-volt py-4 overflow-hidden -rotate-1 scale-[1.02]">
+        <div className="marquee-track font-display font-semibold text-sm uppercase tracking-wider">
+          {[0, 1].map((i) => (
+            <div key={i} className="flex shrink-0">
+              {['Аренда электровелосипедов', 'Ремонт любой сложности', 'Тарифы для курьеров', 'Краснодар', 'Залог возвратный'].map((text) => (
+                <span key={text} className="mx-6 flex items-center gap-6">
+                  {text} <i className="fas fa-bolt text-xs"></i>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Велосипеды */}
+      <section id="bikes" className="py-20 md:py-28 scroll-mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <span className="inline-block text-green-400 font-semibold text-sm uppercase tracking-wider mb-3">Наш автопарк</span>
-            <h2 className="text-4xl font-bold text-white mb-4">Выберите свой электровелосипед</h2>
-            <p className="text-gray-400 text-lg max-w-2xl mx-auto">Мощные электровелосипеды для комфортных поездок</p>
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12">
+            <div>
+              <span className="inline-block bg-volt text-ink text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-4 -rotate-1">
+                Наш автопарк
+              </span>
+              <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase">Выбери свой байк</h2>
+            </div>
+            <p className="text-ink/50 max-w-sm">
+              Все велосипеды обслужены и заряжены. Аренда от недели — чем дольше, тем выгоднее.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {bikes.map((bike) => (
-              <div key={bike.id} className="group relative bg-gradient-to-br from-gray-800/80 to-gray-900/80 rounded-3xl border border-gray-700/50 overflow-hidden hover:border-green-500/50 transition-all duration-500 hover:shadow-2xl">
-                {bike.badge && (
-                  <div className="absolute top-0 right-0 bg-gradient-to-l from-green-500 to-emerald-600 text-white px-4 py-1.5 rounded-bl-2xl text-xs font-bold z-10">
-                    {bike.badge}
-                  </div>
-                )}
+              <article key={bike.id} className="group bg-white rounded-[2rem] border border-ink/8 overflow-hidden transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_20px_50px_-20px_rgba(19,23,16,0.3)]">
+                <div className="relative m-3 mb-0 rounded-3xl bg-paper aspect-[4/3] flex items-center justify-center overflow-hidden">
+                  {bike.image ? (
+                    <img
+                      src={getImageUrl(bike.image)}
+                      alt={`Электровелосипед ${bike.name} в аренду, Краснодар`}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <i className="fas fa-bicycle text-7xl text-ink/15"></i>
+                  )}
+                  {bike.badge && (
+                    <span className="absolute top-3 left-3 bg-volt text-ink text-xs font-bold px-3 py-1.5 rounded-full -rotate-2">
+                      {bike.badge}
+                    </span>
+                  )}
+                </div>
+
                 <div className="p-6">
-                  <div className="w-full h-48 bg-gradient-to-br from-green-500/10 to-emerald-500/5 rounded-2xl flex items-center justify-center mb-5 group-hover:scale-105 transition-transform duration-500 overflow-hidden">
-                    {bike.image ? (
-                      <img src={getImageUrl(bike.image)} alt={`Электровелосипед ${bike.name} для аренды в Краснодаре`} className="w-full h-full object-cover" loading="lazy" />
-                    ) : (
-                      <i className="fas fa-bicycle text-6xl text-green-400 opacity-60"></i>
-                    )}
-                  </div>
-                  <h3 className="text-xl font-bold text-white mb-2">{bike.name}</h3>
-                  <p className="text-gray-400 text-sm mb-4 line-clamp-2">{bike.description}</p>
+                  <h3 className="font-display font-bold text-lg mb-2">{bike.name}</h3>
+                  <p className="text-ink/50 text-sm mb-5 line-clamp-2">{bike.description}</p>
 
-                  <div className="grid grid-cols-2 gap-3 mb-4">
-                    <div className="bg-gray-800/50 rounded-xl p-2.5 text-center">
-                      <div className="text-green-400 font-bold text-base">{bike.pricePerWeek.toLocaleString()}₽</div>
-                      <div className="text-gray-500 text-xs">в неделю</div>
-                    </div>
-                    <div className="bg-gray-800/50 rounded-xl p-2.5 text-center">
-                      <div className="text-yellow-400 font-bold text-base">{bike.deposit.toLocaleString()}₽</div>
-                      <div className="text-gray-500 text-xs">залог</div>
-                    </div>
+                  <div className="flex items-baseline gap-3 mb-5">
+                    <span className="font-display font-bold text-2xl">{bike.pricePerWeek.toLocaleString()}₽</span>
+                    <span className="text-ink/40 text-sm">/ неделя</span>
+                    <span className="ml-auto text-ink/40 text-xs bg-paper px-2.5 py-1 rounded-full">
+                      залог {bike.deposit.toLocaleString()}₽
+                    </span>
                   </div>
 
-                  <div className="space-y-1.5 mb-5">
-                    {bike.features.map((feature, idx) => (
-                      <div key={idx} className="flex items-center gap-2 text-gray-300 text-sm">
-                        <i className="fas fa-check text-green-400"></i>
-                        <span>{feature}</span>
+                  <div className="space-y-2 mb-6">
+                    {bike.features.slice(0, 4).map((feature, idx) => (
+                      <div key={idx} className="flex items-center gap-2.5 text-sm text-ink/70">
+                        <span className="w-5 h-5 bg-volt/30 rounded-full flex items-center justify-center shrink-0">
+                          <i className="fas fa-check text-[10px] text-volt-dark"></i>
+                        </span>
+                        {feature}
                       </div>
                     ))}
                   </div>
 
-                  <a href={`tel:${phoneClean}`} className="block w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white py-3 rounded-xl font-bold text-center transition-all shadow-lg">
-                    <i className="fas fa-phone mr-2"></i>Забронировать
+                  <a
+                    href={`tel:${phoneClean}`}
+                    className="flex items-center justify-center gap-2 bg-ink text-volt py-3.5 rounded-full font-bold transition-colors hover:bg-ink-soft"
+                  >
+                    <i className="fas fa-phone text-xs"></i>
+                    Забронировать
                   </a>
                 </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Как арендовать */}
+      <section className="py-20 md:py-28 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-14">
+            <span className="inline-block bg-volt text-ink text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-4 rotate-1">
+              Просто как раз-два-три
+            </span>
+            <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase">Как взять байк в аренду</h2>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              { icon: 'fa-phone', title: 'Звонок', text: 'Позвоните или напишите — подберём модель под ваши задачи' },
+              { icon: 'fa-id-card', title: 'Документы', text: 'Нужен только паспорт. Залог возвращается при сдаче байка' },
+              { icon: 'fa-key', title: 'Выдача', text: 'Покажем, как управлять, выдадим заряженный байк и замок' },
+              { icon: 'fa-face-grin-stars', title: 'Катайтесь', text: 'Наслаждайтесь поездками, а обслуживание — наша забота' },
+            ].map((step, i) => (
+              <div key={step.title} className="relative bg-paper rounded-[2rem] p-7">
+                <span className="font-display font-bold text-5xl text-volt absolute top-5 right-6">0{i + 1}</span>
+                <div className="w-12 h-12 bg-ink text-volt rounded-2xl flex items-center justify-center mb-5 -rotate-3">
+                  <i className={`fas ${step.icon}`}></i>
+                </div>
+                <h3 className="font-display font-bold mb-2">{step.title}</h3>
+                <p className="text-ink/50 text-sm">{step.text}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Contacts Section */}
-      <section id="contacts" className="py-20 relative bg-gradient-to-b from-gray-900 to-gray-800/50">
+      {/* Тизер ремонта */}
+      <section className="py-20 md:py-28 bg-ink text-white relative overflow-hidden">
+        <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-volt/15 rounded-full blur-3xl"></div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <span className="inline-block bg-volt text-ink text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-6 -rotate-1">
+                Сервис
+              </span>
+              <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase mb-6">
+                Байк сломался?<br />Починим <span className="text-volt">за день</span>
+              </h2>
+              <p className="text-white/60 text-lg mb-8 max-w-md">
+                Ремонтируем моторы, аккумуляторы, контроллеры и проводку любых электровелосипедов.
+                Диагностика — бесплатно.
+              </p>
+              <Link
+                to="/repair"
+                className="inline-flex items-center gap-2 bg-volt text-ink px-7 py-4 rounded-full font-bold transition-colors hover:bg-volt-dark"
+              >
+                Услуги и цены
+                <i className="fas fa-arrow-right text-sm"></i>
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              {[
+                { icon: 'fa-screwdriver-wrench', title: 'Мотор-колесо', price: 'от 2 000₽' },
+                { icon: 'fa-car-battery', title: 'Аккумулятор', price: 'от 2 500₽' },
+                { icon: 'fa-microchip', title: 'Контроллер', price: 'от 1 500₽' },
+                { icon: 'fa-plug', title: 'Проводка', price: 'от 800₽' },
+              ].map((s) => (
+                <div key={s.title} className="bg-white/5 border border-white/10 rounded-3xl p-6 hover:border-volt/40 transition-colors">
+                  <i className={`fas ${s.icon} text-volt text-2xl mb-4`}></i>
+                  <div className="font-bold mb-1">{s.title}</div>
+                  <div className="text-white/50 text-sm">{s.price}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Преимущества */}
+      <section className="py-20 md:py-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-white mb-4">Как нас найти</h2>
-            <p className="text-gray-400 text-lg">Приезжайте к нам или свяжитесь любым удобным способом</p>
+          <div className="text-center mb-14">
+            <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase mb-4">Почему «Эксперт Байк»</h2>
+            <p className="text-ink/50 max-w-xl mx-auto">Мы сами катаемся на этих байках и знаем о них всё</p>
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
-            <div className="bg-gradient-to-br from-gray-800/60 to-gray-900/60 rounded-2xl p-6 border border-gray-700/30">
-              <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-                <i className="fas fa-map-marker-alt text-green-400"></i>
-                Контактная информация
-              </h3>
-              
-              <div className="space-y-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              { icon: 'fa-screwdriver-wrench', title: 'Свой сервис', text: 'Обслуживаем каждый байк перед выдачей' },
+              { icon: 'fa-shield-halved', title: 'Возвратный залог', text: 'Деньги за байк вернём сразу при сдаче' },
+              { icon: 'fa-bolt', title: 'Выдача за 15 минут', text: 'Оформление быстрое, без лишних бумаг' },
+              { icon: 'fa-handshake', title: 'Честные условия', text: 'Никаких скрытых платежей и мелкого шрифта' },
+            ].map((a) => (
+              <div key={a.title} className="bg-white rounded-[2rem] border border-ink/8 p-7 text-center transition-all hover:-translate-y-1 hover:shadow-[0_20px_50px_-20px_rgba(19,23,16,0.25)]">
+                <div className="w-14 h-14 bg-volt rounded-2xl flex items-center justify-center mx-auto mb-5 -rotate-3">
+                  <i className={`fas ${a.icon} text-ink text-xl`}></i>
+                </div>
+                <h3 className="font-display font-bold mb-2">{a.title}</h3>
+                <p className="text-ink/50 text-sm">{a.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Контакты */}
+      <section id="contacts" className="py-20 md:py-28 bg-white scroll-mt-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-14">
+            <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase mb-4">Как нас найти</h2>
+            <p className="text-ink/50">Приезжайте в гости или свяжитесь любым удобным способом</p>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-6 max-w-6xl mx-auto">
+            <div className="bg-paper rounded-[2rem] p-8">
+              <div className="space-y-6">
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-green-500/20 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <i className="fas fa-location-dot text-green-400 text-xl"></i>
+                  <div className="w-12 h-12 bg-volt rounded-2xl flex items-center justify-center shrink-0 -rotate-3">
+                    <i className="fas fa-location-dot text-ink"></i>
                   </div>
                   <div>
-                    <h4 className="text-white font-semibold mb-1">Адрес</h4>
-                    <p className="text-gray-400">{settings.address}</p>
+                    <div className="text-xs font-bold uppercase tracking-wider text-ink/40 mb-1">Адрес</div>
+                    <div className="font-semibold">{settings.address}</div>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-cyan-500/20 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <i className="fas fa-phone text-cyan-400 text-xl"></i>
+                  <div className="w-12 h-12 bg-volt rounded-2xl flex items-center justify-center shrink-0 rotate-3">
+                    <i className="fas fa-phone text-ink"></i>
                   </div>
                   <div>
-                    <h4 className="text-white font-semibold mb-1">Телефон</h4>
-                    <a href={`tel:${phoneClean}`} className="text-gray-400 hover:text-green-400 transition-colors">
+                    <div className="text-xs font-bold uppercase tracking-wider text-ink/40 mb-1">Телефон</div>
+                    <a href={`tel:${phoneClean}`} className="font-semibold hover:text-volt-dark transition-colors">
                       {settings.phone}
                     </a>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <i className="fas fa-clock text-purple-400 text-xl"></i>
+                  <div className="w-12 h-12 bg-volt rounded-2xl flex items-center justify-center shrink-0 -rotate-3">
+                    <i className="fas fa-clock text-ink"></i>
                   </div>
                   <div>
-                    <h4 className="text-white font-semibold mb-1">Режим работы</h4>
-                    <p className="text-gray-400">{settings.workHours}</p>
+                    <div className="text-xs font-bold uppercase tracking-wider text-ink/40 mb-1">Режим работы</div>
+                    <div className="font-semibold">{settings.workHours}</div>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-6 pt-6 border-t border-gray-700/30">
-                <a href={`tel:${phoneClean}`} className="block w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white py-3.5 rounded-xl font-bold text-center transition-all shadow-lg">
-                  <i className="fas fa-phone mr-2"></i>Позвонить сейчас
-                </a>
-              </div>
+              <a
+                href={`tel:${phoneClean}`}
+                className="flex items-center justify-center gap-2 bg-ink text-volt py-4 rounded-full font-bold mt-8 transition-colors hover:bg-ink-soft"
+              >
+                <i className="fas fa-phone text-xs"></i>
+                Позвонить сейчас
+              </a>
             </div>
 
-            <div className="bg-gradient-to-br from-gray-800/60 to-gray-900/60 rounded-2xl border border-gray-700/30 overflow-hidden">
-              <div className="p-4 border-b border-gray-700/30 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-green-500/20 rounded-lg flex items-center justify-center">
-                    <i className="fas fa-map-marked-alt text-green-400"></i>
-                  </div>
-                  <div>
-                    <h4 className="text-white font-bold text-sm">Эксперт Байк</h4>
-                    <p className="text-gray-400 text-xs">{settings.address}</p>
-                  </div>
+            <div className="bg-paper rounded-[2rem] overflow-hidden flex flex-col">
+              <div className="p-5 flex items-center justify-between border-b border-ink/8">
+                <div>
+                  <div className="font-display font-bold text-sm">Эксперт Байк</div>
+                  <div className="text-ink/50 text-xs">{settings.address}</div>
                 </div>
-                <a href={`https://yandex.ru/maps/?text=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="bg-green-500/10 hover:bg-green-500/20 text-green-400 px-3 py-2 rounded-lg text-sm font-medium transition-all">
-                  <i className="fas fa-directions mr-1"></i>Маршрут
+                <a
+                  href={`https://yandex.ru/maps/?text=${encodeURIComponent(settings.address)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-volt text-ink px-4 py-2.5 rounded-full text-sm font-bold transition-colors hover:bg-volt-dark"
+                >
+                  <i className="fas fa-route mr-1"></i>
+                  Маршрут
                 </a>
               </div>
-              <div className="h-96">
+              <div className="flex-1 min-h-[320px]">
                 <iframe
                   src={`https://yandex.ru/map-widget/v1/?ll=${settings.mapLng}%2C${settings.mapLat}&z=${settings.mapZoom}&pt=${settings.mapLng},${settings.mapLat},pm2rdm`}
                   width="100%"
                   height="100%"
-                  frameBorder="0"
-                  style={{ border: 0 }}
+                  style={{ border: 0, minHeight: '320px' }}
                   allowFullScreen
-                  title="Карта - Эксперт Байк Краснодар"
+                  title="Карта — Эксперт Байк, Краснодар"
                 ></iframe>
               </div>
             </div>
           </div>
         </div>
       </section>
-
-      {/* Footer */}
-      <footer className="py-8 border-t border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-green-400 to-emerald-600 rounded-lg flex items-center justify-center">
-                <i className="fas fa-bolt text-white text-sm"></i>
-              </div>
-              <span className="text-lg font-bold text-white">ЭКСПЕРТ БАЙК</span>
-            </div>
-            <div className="flex flex-wrap justify-center gap-4 text-xs">
-              <a href="#/repair" className="text-gray-500 hover:text-green-400 transition-colors">Ремонт</a>
-              <a href="#/couriers" className="text-gray-500 hover:text-green-400 transition-colors">Курьерам</a>
-              <a href="#/blog" className="text-gray-500 hover:text-green-400 transition-colors">Блог</a>
-              <a href="#/admin" className="text-gray-600 hover:text-green-400 transition-colors">
-                <i className="fas fa-lock"></i>
-              </a>
-            </div>
-            <p className="text-gray-500 text-xs">© 2024 Эксперт Байк</p>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

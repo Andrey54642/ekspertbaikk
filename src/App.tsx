@@ -1,54 +1,49 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { BikeProvider } from './context/BikeContext';
+import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
+import RepairPage from './pages/RepairPage';
+import CouriersPage from './pages/CouriersPage';
+import BlogPage from './pages/BlogPage';
 import AdminLogin from './pages/AdminLogin';
 import AdminPanel from './pages/AdminPanel';
 
-type Page = 'home' | 'admin-login' | 'admin-panel';
-
-function App() {
-  const [currentPage, setCurrentPage] = useState<Page>('home');
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-
-  useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash;
-      if (hash === '#/admin') {
-        const auth = sessionStorage.getItem('admin_auth');
-        if (auth === 'true') {
-          setIsAuthenticated(true);
-          setCurrentPage('admin-panel');
-        } else {
-          setCurrentPage('admin-login');
-        }
-      } else {
-        setCurrentPage('home');
-      }
-    };
-
-    handleHashChange();
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
+function AdminRoute() {
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    () => sessionStorage.getItem('admin_auth') === 'true'
+  );
 
   const handleLogin = () => {
+    sessionStorage.setItem('admin_auth', 'true');
     setIsAuthenticated(true);
-    setCurrentPage('admin-panel');
-    window.location.hash = '#/admin';
   };
 
   const handleLogout = () => {
     sessionStorage.removeItem('admin_auth');
     setIsAuthenticated(false);
-    setCurrentPage('home');
-    window.location.hash = '';
   };
 
+  return isAuthenticated
+    ? <AdminPanel onLogout={handleLogout} />
+    : <AdminLogin onLogin={handleLogin} />;
+}
+
+function App() {
   return (
     <BikeProvider>
-      {currentPage === 'home' && <HomePage />}
-      {currentPage === 'admin-login' && <AdminLogin onLogin={handleLogin} />}
-      {currentPage === 'admin-panel' && isAuthenticated && <AdminPanel onLogout={handleLogout} />}
+      <HashRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/repair" element={<RepairPage />} />
+            <Route path="/couriers" element={<CouriersPage />} />
+            <Route path="/blog" element={<BlogPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+          <Route path="/admin" element={<AdminRoute />} />
+        </Routes>
+      </HashRouter>
     </BikeProvider>
   );
 }
