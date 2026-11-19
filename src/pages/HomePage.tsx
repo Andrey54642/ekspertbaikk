@@ -51,7 +51,7 @@ export default function HomePage() {
                 </span>
               </div>
 
-              <h1 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl xl:text-[3.4rem] leading-[1.15] uppercase mb-6">
+              <h1 className="font-display font-bold text-2xl sm:text-4xl lg:text-5xl xl:text-[3.4rem] leading-[1.15] uppercase mb-6 break-words">
                 {home.heroTitleTop}<br />
                 <span className="hl">{home.heroTitleAccent}</span> и<br />
                 <span className="text-ink/80">{home.heroTitleBottom}</span>

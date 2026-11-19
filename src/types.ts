@@ -41,6 +41,7 @@ export interface TelegramPost {
   date: string;
   link: string;
   hashtags: string[];
+  views?: number;
 }
 
 export interface IconItem {

@@ -16,7 +16,7 @@ export default function RepairPage() {
             <span className="inline-block bg-volt text-ink text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-6 -rotate-1">
               {repair.tag}
             </span>
-            <h1 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl uppercase leading-[1.15] mb-6">
+            <h1 className="font-display font-bold text-2xl sm:text-4xl lg:text-5xl uppercase leading-[1.15] mb-6 break-words">
               {repair.titleTop} <span className="text-volt">{repair.titleAccent}</span>
             </h1>
             <p className="text-white/60 text-lg mb-8 max-w-lg">

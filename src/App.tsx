@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage';
 import RepairPage from './pages/RepairPage';
 import CouriersPage from './pages/CouriersPage';
 import BlogPage from './pages/BlogPage';
+import NewsPage from './pages/NewsPage';
 import AdminLogin from './pages/AdminLogin';
 import AdminPanel from './pages/AdminPanel';
 
@@ -39,6 +40,7 @@ function App() {
             <Route path="/repair" element={<RepairPage />} />
             <Route path="/couriers" element={<CouriersPage />} />
             <Route path="/blog" element={<BlogPage />} />
+            <Route path="/news/:channel/:msgId" element={<NewsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
           <Route path="/admin" element={<AdminRoute />} />

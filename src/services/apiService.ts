@@ -95,6 +95,12 @@ export async function syncTelegram() {
   return data;
 }
 
+export async function trackNewsView(channel: string, msgId: string) {
+  const response = await fetch(`${API_URL}/api/news/${channel}/${msgId}/view`, { method: 'POST' });
+  if (!response.ok) return { views: 0 };
+  return response.json();
+}
+
 export function getImageUrl(path: string): string {
   if (!path) return '';
   if (path.startsWith('http')) return path;

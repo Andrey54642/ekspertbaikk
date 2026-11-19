@@ -226,11 +226,26 @@ async function syncTelegramPosts() {
   if (!username) return { success: false, error: 'Не указан username Telegram-канала' };
 
   const posts = await fetchChannelPosts(username);
-  data.telegramPosts = posts;
+  const prevViews = new Map((data.telegramPosts || []).map((p) => [p.id, p.views || 0]));
+  data.telegramPosts = posts.map((p) => ({ ...p, views: prevViews.get(p.id) || 0 }));
   data.telegramLastSync = new Date().toISOString();
   writeData(data);
   return { success: true, count: posts.length, lastSync: data.telegramLastSync };
 }
+
+app.post('/api/news/:channel/:msgId/view', (req, res) => {
+  try {
+    const data = readData();
+    const id = `${req.params.channel}/${req.params.msgId}`;
+    const post = (data.telegramPosts || []).find((p) => p.id === id);
+    if (!post) return res.status(404).json({ success: false, error: 'Новость не найдена' });
+    post.views = (post.views || 0) + 1;
+    writeData(data);
+    res.json({ success: true, views: post.views });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Ошибка учёта просмотра' });
+  }
+});
 
 app.post('/api/telegram/sync', async (req, res) => {
   try {
@@ -242,7 +257,7 @@ app.post('/api/telegram/sync', async (req, res) => {
   }
 });
 
-const TELEGRAM_SYNC_INTERVAL = 15 * 60 * 1000;
+const TELEGRAM_SYNC_INTERVAL = 3 * 60 * 60 * 1000;
 async function autoSyncTelegram() {
   try {
     const data = readData();
