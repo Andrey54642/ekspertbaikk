@@ -21,6 +21,7 @@ export default function Header() {
   }, [location.pathname]);
 
   const phoneClean = settings.phone.replace(/[^0-9+]/g, '');
+  const brandLines = settings.siteName.trim().split(/\s+/);
 
   const scrollToSection = (id: string) => {
     setMobileMenuOpen(false);
@@ -51,7 +52,7 @@ export default function Header() {
               <i className="fas fa-bolt text-ink text-lg"></i>
             </div>
             <div className="font-display font-bold text-sm md:text-base leading-none">
-              ЭКСПЕРТ<br />БАЙК
+              {brandLines[0]}<br />{brandLines.slice(1).join(' ')}
             </div>
           </Link>
 

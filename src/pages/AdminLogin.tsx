@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { login } from '../services/apiService';
 
 interface AdminLoginProps {
   onLogin: () => void;
@@ -8,15 +9,20 @@ interface AdminLoginProps {
 export default function AdminLogin({ onLogin }: AdminLoginProps) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password === 'admin') {
+    setLoading(true);
+    setError('');
+    try {
+      await login(password);
       sessionStorage.setItem('admin_auth', 'true');
       onLogin();
-    } else {
-      setError('Неверный пароль');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Ошибка авторизации');
     }
+    setLoading(false);
   };
 
   return (
@@ -52,9 +58,11 @@ export default function AdminLogin({ onLogin }: AdminLoginProps) {
 
             <button
               type="submit"
-              className="w-full bg-volt text-ink py-3.5 rounded-2xl font-bold transition-colors hover:bg-volt-dark"
+              disabled={loading}
+              className="w-full bg-volt text-ink py-3.5 rounded-2xl font-bold transition-colors hover:bg-volt-dark disabled:opacity-50"
             >
-              <i className="fas fa-sign-in-alt mr-2"></i>Войти
+              <i className={`fas ${loading ? 'fa-spinner fa-spin' : 'fa-sign-in-alt'} mr-2`}></i>
+              {loading ? 'Проверка...' : 'Войти'}
             </button>
           </form>
 

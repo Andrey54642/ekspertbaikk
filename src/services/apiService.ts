@@ -55,6 +55,46 @@ export async function updateSettings(settings: any) {
   return response.json();
 }
 
+export async function updateContent(content: any) {
+  const response = await fetch(`${API_URL}/api/content`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(content),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Ошибка сохранения контента');
+  return data;
+}
+
+export async function login(password: string) {
+  const response = await fetch(`${API_URL}/api/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Ошибка авторизации');
+  return data;
+}
+
+export async function changePassword(currentPassword: string, newPassword: string) {
+  const response = await fetch(`${API_URL}/api/password`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Ошибка смены пароля');
+  return data;
+}
+
+export async function syncTelegram() {
+  const response = await fetch(`${API_URL}/api/telegram/sync`, { method: 'POST' });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Ошибка синхронизации Telegram');
+  return data;
+}
+
 export function getImageUrl(path: string): string {
   if (!path) return '';
   if (path.startsWith('http')) return path;

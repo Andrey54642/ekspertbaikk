@@ -1,38 +1,8 @@
 import { useBikes } from '../context/BikeContext';
 
-const tariffs = [
-  {
-    name: 'Неделя',
-    price: '4 000',
-    unit: '₽ / 7 дней',
-    features: ['Заряженный электробайк', 'Замок и зарядное устройство', 'ТО включено', 'Возвратный залог'],
-    highlight: false,
-  },
-  {
-    name: 'Месяц',
-    price: '13 000',
-    unit: '₽ / 30 дней',
-    features: ['Всё из тарифа «Неделя»', 'Приоритетная замена при поломке', 'Скидка на ремонт 20%', 'Первым кругом сдаём новые модели'],
-    highlight: true,
-  },
-];
-
-const benefits = [
-  { icon: 'fa-gears', title: 'Обслуживание включено', text: 'Тормоза, спицы, давление — всё это наша забота, а не ваша' },
-  { icon: 'fa-arrow-right-arrow-left', title: 'Байк подменим', text: 'Если техника сломалась — быстро дадим другую, простой минимальный' },
-  { icon: 'fa-bolt', title: 'Оформление 15 минут', text: 'Паспорт и залог — больше ничего не нужно' },
-  { icon: 'fa-sack-dollar', title: 'Выгоднее, чем покупка', text: 'Не думаешь про износ, сезонность и продажу — просто зарабатывай' },
-];
-
-const faqs = [
-  { q: 'Подойдёт ли байк для работы в Яндекс Еде, Достависте и других сервисах?', a: 'Да, наши электровелосипеды проходят требования всех популярных сервисов доставки по Краснодару: запас хода до 60 км и багажник под тепло-сумку.' },
-  { q: 'Что будет, если байк сломается в рейсе?', a: 'Привози — починим бесплатно по тарифу, а если ремонт затянется, выдадим подменный байк, чтобы ты не терял заработок.' },
-  { q: 'Какой залог и когда его вернут?', a: 'Залог возвратный и зависит от модели — уточни по телефону. Возвращаем сразу при сдаче байка в хорошем состоянии.' },
-  { q: 'Можно ли продлить аренду?', a: 'Конечно. Просто позвони или напиши заранее — продлим на любой срок по действующему тарифу.' },
-];
-
 export default function CouriersPage() {
-  const { settings } = useBikes();
+  const { settings, content } = useBikes();
+  const couriers = content.couriers;
   const phoneClean = settings.phone.replace(/[^0-9+]/g, '');
 
   return (
@@ -43,21 +13,20 @@ export default function CouriersPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="max-w-2xl">
             <span className="inline-block bg-volt text-ink text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-6 rotate-1">
-              Для курьеров
+              {couriers.tag}
             </span>
             <h1 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl uppercase leading-[1.15] mb-6">
-              Зарабатывай на доставке — <span className="hl">байк наш</span>
+              {couriers.titleTop} <span className="hl">{couriers.titleAccent}</span>
             </h1>
             <p className="text-ink/60 text-lg mb-8 max-w-lg">
-              Электровелосипед, обслуживание и подмена при поломке — всё включено.
-              Ты просто катаешься и получаешь деньги.
+              {couriers.subtitle}
             </p>
             <a
               href={`tel:${phoneClean}`}
               className="inline-flex items-center justify-center gap-2 bg-ink text-volt px-7 py-4 rounded-full font-bold transition-colors hover:bg-ink-soft"
             >
               <i className="fas fa-phone text-sm"></i>
-              Взять байк в аренду
+              {couriers.buttonPrimary}
             </a>
           </div>
         </div>
@@ -67,12 +36,12 @@ export default function CouriersPage() {
       <section className="pb-20 md:pb-28">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase mb-3">Тарифы для курьеров</h2>
-            <p className="text-ink/50">Чем дольше срок — тем выгоднее неделя</p>
+            <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase mb-3">{couriers.tariffsTitle}</h2>
+            <p className="text-ink/50">{couriers.tariffsSubtitle}</p>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-6">
-            {tariffs.map((t) => (
+            {couriers.tariffs.map((t) => (
               <div
                 key={t.name}
                 className={`rounded-[2rem] p-8 relative ${
@@ -81,9 +50,9 @@ export default function CouriersPage() {
                     : 'bg-white border border-ink/8'
                 }`}
               >
-                {t.highlight && (
+                {t.highlight && t.highlightBadge && (
                   <span className="absolute -top-3 right-6 bg-volt text-ink text-xs font-bold px-3 py-1.5 rounded-full rotate-2">
-                    Выгоднее всего
+                    {t.highlightBadge}
                   </span>
                 )}
                 <div className={`text-xs font-bold uppercase tracking-wider mb-4 ${t.highlight ? 'text-volt' : 'text-ink/40'}`}>
@@ -122,11 +91,11 @@ export default function CouriersPage() {
       <section className="py-20 md:py-28 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
-            <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase mb-4">Почему курьеры выбирают нас</h2>
+            <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase mb-4">{couriers.benefitsTitle}</h2>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {benefits.map((b) => (
+            {couriers.benefits.map((b) => (
               <div key={b.title} className="bg-paper rounded-[2rem] p-7 transition-all hover:-translate-y-1 hover:shadow-[0_20px_50px_-20px_rgba(19,23,16,0.25)]">
                 <div className="w-12 h-12 bg-ink text-volt rounded-2xl flex items-center justify-center mb-5 -rotate-3">
                   <i className={`fas ${b.icon} text-lg`}></i>
@@ -145,13 +114,9 @@ export default function CouriersPage() {
           <div className="bg-ink text-white rounded-[2.5rem] p-10 md:p-14 relative overflow-hidden">
             <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-volt/15 rounded-full blur-3xl"></div>
             <div className="relative">
-              <h2 className="font-display font-bold text-2xl sm:text-3xl uppercase mb-8">Что нужно для аренды</h2>
+              <h2 className="font-display font-bold text-2xl sm:text-3xl uppercase mb-8">{couriers.requirementsTitle}</h2>
               <div className="grid sm:grid-cols-3 gap-6">
-                {[
-                  { icon: 'fa-id-card', text: 'Паспорт' },
-                  { icon: 'fa-user-check', text: 'Возраст от 18 лет' },
-                  { icon: 'fa-money-bill-wave', text: 'Возвратный залог' },
-                ].map((r) => (
+                {couriers.requirements.map((r) => (
                   <div key={r.text} className="bg-white/5 border border-white/10 rounded-3xl p-6 text-center">
                     <i className={`fas ${r.icon} text-volt text-2xl mb-3`}></i>
                     <div className="font-semibold">{r.text}</div>
@@ -167,11 +132,11 @@ export default function CouriersPage() {
       <section className="pb-20 md:pb-28">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase mb-3">Частые вопросы</h2>
+            <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase mb-3">{couriers.faqTitle}</h2>
           </div>
 
           <div className="space-y-3">
-            {faqs.map((f) => (
+            {couriers.faqs.map((f) => (
               <details key={f.q} className="group bg-white rounded-3xl border border-ink/8 overflow-hidden">
                 <summary className="flex items-center justify-between gap-4 px-6 py-5 cursor-pointer font-semibold list-none">
                   {f.q}

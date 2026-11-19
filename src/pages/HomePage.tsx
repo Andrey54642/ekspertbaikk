@@ -4,8 +4,9 @@ import { useBikes } from '../context/BikeContext';
 import { getImageUrl } from '../services/apiService';
 
 export default function HomePage() {
-  const { bikes, settings, isLoading } = useBikes();
+  const { bikes, settings, content, isLoading } = useBikes();
   const location = useLocation();
+  const home = content.home;
 
   useEffect(() => {
     const target = (location.state as { scrollTo?: string } | null)?.scrollTo;
@@ -46,19 +47,18 @@ export default function HomePage() {
               <div className="inline-flex items-center gap-2 bg-white border border-ink/10 rounded-full px-4 py-2 mb-6 shadow-sm">
                 <span className="w-2 h-2 bg-volt-dark rounded-full animate-pulse"></span>
                 <span className="text-xs font-semibold uppercase tracking-wide text-ink/70">
-                  Краснодар · {settings.address.replace('г. Краснодар, ', '')}
+                  {home.heroBadge} · {settings.address.replace('г. Краснодар, ', '')}
                 </span>
               </div>
 
               <h1 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl xl:text-[3.4rem] leading-[1.15] uppercase mb-6">
-                Электровелосипеды<br />
-                <span className="hl">в аренду</span> и<br />
-                <span className="text-ink/80">ремонт за 1 день</span>
+                {home.heroTitleTop}<br />
+                <span className="hl">{home.heroTitleAccent}</span> и<br />
+                <span className="text-ink/80">{home.heroTitleBottom}</span>
               </h1>
 
               <p className="text-ink/60 text-lg mb-8 max-w-md">
-                Мощные электробайки для города, парков и работы курьером.
-                Забронируй по телефону — заберёшь сегодня же.
+                {home.heroSubtitle}
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3 mb-10">
@@ -68,29 +68,29 @@ export default function HomePage() {
                   className="inline-flex items-center justify-center gap-2 bg-volt text-ink px-7 py-4 rounded-full font-bold transition-all hover:bg-volt-dark min-h-[52px]"
                 >
                   <i className="fas fa-bicycle"></i>
-                  Выбрать байк
+                  {home.heroButtonPrimary}
                 </a>
                 <Link
                   to="/repair"
                   className="inline-flex items-center justify-center gap-2 border-2 border-ink/15 hover:border-ink px-7 py-4 rounded-full font-bold transition-all min-h-[52px]"
                 >
                   <i className="fas fa-wrench"></i>
-                  Ремонт
+                  {home.heroButtonSecondary}
                 </Link>
               </div>
 
               <div className="flex gap-8 sm:gap-12">
                 <div>
                   <div className="font-display font-bold text-2xl sm:text-3xl">{bikes.length}</div>
-                  <div className="text-ink/50 text-sm">моделей в парке</div>
+                  <div className="text-ink/50 text-sm">{home.statModelsLabel}</div>
                 </div>
                 <div>
                   <div className="font-display font-bold text-2xl sm:text-3xl">{minPrice}₽</div>
-                  <div className="text-ink/50 text-sm">аренда в неделю</div>
+                  <div className="text-ink/50 text-sm">{home.statPriceLabel}</div>
                 </div>
                 <div>
-                  <div className="font-display font-bold text-2xl sm:text-3xl">24 ч</div>
-                  <div className="text-ink/50 text-sm">срочный ремонт</div>
+                  <div className="font-display font-bold text-2xl sm:text-3xl">{home.statRepair}</div>
+                  <div className="text-ink/50 text-sm">{home.statRepairLabel}</div>
                 </div>
               </div>
             </div>
@@ -106,8 +106,8 @@ export default function HomePage() {
                   <div className="flex items-center gap-2">
                     <i className="fas fa-battery-three-quarters text-volt-dark text-xl"></i>
                     <div>
-                      <div className="font-display font-bold text-sm">60 км</div>
-                      <div className="text-ink/50 text-xs">запас хода</div>
+                      <div className="font-display font-bold text-sm">{home.statRange}</div>
+                      <div className="text-ink/50 text-xs">{home.statRangeLabel}</div>
                     </div>
                   </div>
                 </div>
@@ -115,8 +115,8 @@ export default function HomePage() {
                   <div className="flex items-center gap-2">
                     <i className="fas fa-gauge-high text-volt-dark text-xl"></i>
                     <div>
-                      <div className="font-display font-bold text-sm">45 км/ч</div>
-                      <div className="text-ink/50 text-xs">макс. скорость</div>
+                      <div className="font-display font-bold text-sm">{home.statSpeed}</div>
+                      <div className="text-ink/50 text-xs">{home.statSpeedLabel}</div>
                     </div>
                   </div>
                 </div>
@@ -131,7 +131,7 @@ export default function HomePage() {
         <div className="marquee-track font-display font-semibold text-sm uppercase tracking-wider">
           {[0, 1].map((i) => (
             <div key={i} className="flex shrink-0">
-              {['Аренда электровелосипедов', 'Ремонт любой сложности', 'Тарифы для курьеров', 'Краснодар', 'Залог возвратный'].map((text) => (
+              {home.marquee.filter(Boolean).map((text) => (
                 <span key={text} className="mx-6 flex items-center gap-6">
                   {text} <i className="fas fa-bolt text-xs"></i>
                 </span>
@@ -147,12 +147,12 @@ export default function HomePage() {
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12">
             <div>
               <span className="inline-block bg-volt text-ink text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-4 -rotate-1">
-                Наш автопарк
+                {home.bikesTag}
               </span>
-              <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase">Выбери свой байк</h2>
+              <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase">{home.bikesTitle}</h2>
             </div>
             <p className="text-ink/50 max-w-sm">
-              Все велосипеды обслужены и заряжены. Аренда от недели — чем дольше, тем выгоднее.
+              {home.bikesSubtitle}
             </p>
           </div>
 
@@ -219,18 +219,13 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
             <span className="inline-block bg-volt text-ink text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-4 rotate-1">
-              Просто как раз-два-три
+              {home.stepsTag}
             </span>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase">Как взять байк в аренду</h2>
+            <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase">{home.stepsTitle}</h2>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { icon: 'fa-phone', title: 'Звонок', text: 'Позвоните или напишите — подберём модель под ваши задачи' },
-              { icon: 'fa-id-card', title: 'Документы', text: 'Нужен только паспорт. Залог возвращается при сдаче байка' },
-              { icon: 'fa-key', title: 'Выдача', text: 'Покажем, как управлять, выдадим заряженный байк и замок' },
-              { icon: 'fa-face-grin-stars', title: 'Катайтесь', text: 'Наслаждайтесь поездками, а обслуживание — наша забота' },
-            ].map((step, i) => (
+            {home.steps.map((step, i) => (
               <div key={step.title} className="relative bg-paper rounded-[2rem] p-7">
                 <span className="font-display font-bold text-5xl text-volt absolute top-5 right-6">0{i + 1}</span>
                 <div className="w-12 h-12 bg-ink text-volt rounded-2xl flex items-center justify-center mb-5 -rotate-3">
@@ -251,31 +246,25 @@ export default function HomePage() {
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
               <span className="inline-block bg-volt text-ink text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-6 -rotate-1">
-                Сервис
+                {home.repairTag}
               </span>
               <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase mb-6">
-                Байк сломался?<br />Починим <span className="text-volt">за день</span>
+                {home.repairTitleTop} <span className="text-volt">{home.repairTitleAccent}</span>
               </h2>
               <p className="text-white/60 text-lg mb-8 max-w-md">
-                Ремонтируем моторы, аккумуляторы, контроллеры и проводку любых электровелосипедов.
-                Диагностика — бесплатно.
+                {home.repairText}
               </p>
               <Link
                 to="/repair"
                 className="inline-flex items-center gap-2 bg-volt text-ink px-7 py-4 rounded-full font-bold transition-colors hover:bg-volt-dark"
               >
-                Услуги и цены
+                {home.repairButton}
                 <i className="fas fa-arrow-right text-sm"></i>
               </Link>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              {[
-                { icon: 'fa-screwdriver-wrench', title: 'Мотор-колесо', price: 'от 2 000₽' },
-                { icon: 'fa-car-battery', title: 'Аккумулятор', price: 'от 2 500₽' },
-                { icon: 'fa-microchip', title: 'Контроллер', price: 'от 1 500₽' },
-                { icon: 'fa-plug', title: 'Проводка', price: 'от 800₽' },
-              ].map((s) => (
+              {home.repairServices.map((s) => (
                 <div key={s.title} className="bg-white/5 border border-white/10 rounded-3xl p-6 hover:border-volt/40 transition-colors">
                   <i className={`fas ${s.icon} text-volt text-2xl mb-4`}></i>
                   <div className="font-bold mb-1">{s.title}</div>
@@ -291,17 +280,12 @@ export default function HomePage() {
       <section className="py-20 md:py-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
-            <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase mb-4">Почему «Эксперт Байк»</h2>
-            <p className="text-ink/50 max-w-xl mx-auto">Мы сами катаемся на этих байках и знаем о них всё</p>
+            <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase mb-4">{home.advantagesTitle}</h2>
+            <p className="text-ink/50 max-w-xl mx-auto">{home.advantagesSubtitle}</p>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { icon: 'fa-screwdriver-wrench', title: 'Свой сервис', text: 'Обслуживаем каждый байк перед выдачей' },
-              { icon: 'fa-shield-halved', title: 'Возвратный залог', text: 'Деньги за байк вернём сразу при сдаче' },
-              { icon: 'fa-bolt', title: 'Выдача за 15 минут', text: 'Оформление быстрое, без лишних бумаг' },
-              { icon: 'fa-handshake', title: 'Честные условия', text: 'Никаких скрытых платежей и мелкого шрифта' },
-            ].map((a) => (
+            {home.advantages.map((a) => (
               <div key={a.title} className="bg-white rounded-[2rem] border border-ink/8 p-7 text-center transition-all hover:-translate-y-1 hover:shadow-[0_20px_50px_-20px_rgba(19,23,16,0.25)]">
                 <div className="w-14 h-14 bg-volt rounded-2xl flex items-center justify-center mx-auto mb-5 -rotate-3">
                   <i className={`fas ${a.icon} text-ink text-xl`}></i>
@@ -318,8 +302,8 @@ export default function HomePage() {
       <section id="contacts" className="py-20 md:py-28 bg-white scroll-mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
-            <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase mb-4">Как нас найти</h2>
-            <p className="text-ink/50">Приезжайте в гости или свяжитесь любым удобным способом</p>
+            <h2 className="font-display font-bold text-3xl sm:text-4xl uppercase mb-4">{home.contactsTitle}</h2>
+            <p className="text-ink/50">{home.contactsSubtitle}</p>
           </div>
 
           <div className="grid lg:grid-cols-2 gap-6 max-w-6xl mx-auto">
@@ -370,7 +354,7 @@ export default function HomePage() {
             <div className="bg-paper rounded-[2rem] overflow-hidden flex flex-col">
               <div className="p-5 flex items-center justify-between border-b border-ink/8">
                 <div>
-                  <div className="font-display font-bold text-sm">Эксперт Байк</div>
+                  <div className="font-display font-bold text-sm">{settings.siteName}</div>
                   <div className="text-ink/50 text-xs">{settings.address}</div>
                 </div>
                 <a
@@ -390,7 +374,7 @@ export default function HomePage() {
                   height="100%"
                   style={{ border: 0, minHeight: '320px' }}
                   allowFullScreen
-                  title="Карта — Эксперт Байк, Краснодар"
+                  title={`Карта — ${settings.siteName}, Краснодар`}
                 ></iframe>
               </div>
             </div>

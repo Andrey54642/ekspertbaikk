@@ -4,6 +4,7 @@ import { useBikes } from '../context/BikeContext';
 export default function Footer() {
   const { settings } = useBikes();
   const phoneClean = settings.phone.replace(/[^0-9+]/g, '');
+  const brandLines = settings.siteName.trim().split(/\s+/);
 
   return (
     <footer className="bg-ink text-white">
@@ -15,11 +16,11 @@ export default function Footer() {
                 <i className="fas fa-bolt text-ink"></i>
               </div>
               <div className="font-display font-bold text-sm leading-none">
-                ЭКСПЕРТ<br />БАЙК
+                {brandLines[0]}<br />{brandLines.slice(1).join(' ')}
               </div>
             </div>
             <p className="text-white/50 text-sm max-w-xs">
-              Аренда и ремонт электровелосипедов в Краснодаре. Берите байк — покоряйте город.
+              {settings.footerText}
             </p>
           </div>
 
@@ -36,7 +37,7 @@ export default function Footer() {
           <div className="md:text-right text-sm text-white/50 space-y-1">
             <p>{settings.address}</p>
             <p>{settings.workHours}</p>
-            <p className="pt-2">© {new Date().getFullYear()} Эксперт Байк</p>
+            <p className="pt-2">© {new Date().getFullYear()} {settings.siteName}</p>
           </div>
         </div>
       </div>
