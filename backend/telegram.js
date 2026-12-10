@@ -41,16 +41,18 @@ function parseHistoryPage(html) {
     if (!postMatch) continue;
 
     const timeMatch = chunk.match(/<time datetime="([^"]+)"/);
-    // фото только из блоков tgme_widget_message_photo_wrap — эмодзи в тексте
-    // тоже оформлены через background-image и их нужно пропускать
+    // Фото — все background-image внутри блока сообщения (без аватара, он вне
+    // tgme_widget_message_bubble), но без картинок эмодзи telegram.org/img/emoji
+    const bubbleIdx = chunk.indexOf('tgme_widget_message_bubble');
+    const bubble = bubbleIdx >= 0 ? chunk.slice(bubbleIdx) : chunk;
     const photos = [];
-    const wrapRe = /<a class="tgme_widget_message_photo_wrap"[\s\S]*?<\/a>/g;
-    let wm;
-    while ((wm = wrapRe.exec(chunk)) !== null) {
-      const urlMatch = wm[0].match(/background-image:url\('([^']+)'\)/);
-      if (urlMatch && !urlMatch[1].includes('/img/emoji/') && !photos.includes(urlMatch[1])) {
-        photos.push(urlMatch[1]);
-      }
+    const photoRe = /background-image\s*:\s*url\('([^']+)'\)/g;
+    let pm;
+    while ((pm = photoRe.exec(bubble)) !== null) {
+      const url = pm[1];
+      if (!/^https?:/i.test(url)) continue;
+      if (url.includes('/img/emoji/')) continue;
+      if (!photos.includes(url)) photos.push(url);
     }
 
     const textMatch = chunk.match(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/);
