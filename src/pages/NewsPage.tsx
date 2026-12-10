@@ -3,11 +3,13 @@ import { Link, useParams } from 'react-router-dom';
 import { useBikes } from '../context/BikeContext';
 import { trackNewsView, getImageUrl } from '../services/apiService';
 import { HashtagText, formatPostDate, newsPath } from '../components/newsUtils';
+import PhotoLightbox from '../components/PhotoLightbox';
 
 export default function NewsPage() {
   const { channel, msgId } = useParams<{ channel: string; msgId: string }>();
   const { settings, telegramPosts } = useBikes();
   const [views, setViews] = useState<number | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const postId = `${channel}/${msgId}`;
   const post = telegramPosts.find((p) => p.id === postId);
@@ -46,9 +48,18 @@ export default function NewsPage() {
 
   const otherPosts = telegramPosts.filter((p) => p.id !== post.id).slice(0, 3);
   const shownViews = views ?? post.views ?? 0;
+  const lightboxPhotos = post.photos.length > 0 ? post.photos : post.photo ? [post.photo] : [];
 
   return (
     <div className="pt-28 md:pt-36 pb-20 md:pb-28">
+      {lightboxIndex !== null && (
+        <PhotoLightbox
+          photos={lightboxPhotos}
+          index={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+          onNavigate={setLightboxIndex}
+        />
+      )}
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link to="/blog" className="inline-flex items-center gap-2 text-ink/50 hover:text-ink font-semibold text-sm transition-colors mb-6">
           <i className="fas fa-arrow-left text-xs"></i>Все новости
@@ -58,14 +69,24 @@ export default function NewsPage() {
           {post.photos.length > 1 ? (
             <div className="grid grid-cols-2 gap-2 p-3">
               {post.photos.slice(0, 4).map((photo, i) => (
-                <div key={i} className={`rounded-3xl overflow-hidden bg-paper ${i === 0 ? 'col-span-2 aspect-[16/9]' : 'aspect-[4/3]'}`}>
-                  <img src={getImageUrl(photo)} alt="" className="w-full h-full object-cover" loading="lazy" />
+                <div
+                  key={i}
+                  onClick={() => setLightboxIndex(i)}
+                  className={`relative rounded-3xl overflow-hidden bg-paper cursor-zoom-in group ${i === 0 ? 'col-span-2 aspect-[16/9]' : 'aspect-[4/3]'}`}
+                >
+                  <img src={getImageUrl(photo)} alt="" className="w-full h-full object-cover transition-transform group-hover:scale-105" loading="lazy" />
+                  <span className="absolute bottom-3 right-3 w-9 h-9 bg-black/50 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <i className="fas fa-expand"></i>
+                  </span>
                 </div>
               ))}
             </div>
           ) : post.photo ? (
-            <div className="m-3 mb-0 rounded-3xl overflow-hidden bg-paper">
-              <img src={getImageUrl(post.photo)} alt="" className="w-full max-h-[480px] object-cover" />
+            <div className="m-3 mb-0 relative rounded-3xl overflow-hidden bg-paper cursor-zoom-in group" onClick={() => setLightboxIndex(0)}>
+              <img src={getImageUrl(post.photo)} alt="" className="w-full max-h-[480px] object-cover transition-transform group-hover:scale-[1.02]" />
+              <span className="absolute bottom-3 right-3 w-9 h-9 bg-black/50 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i className="fas fa-expand"></i>
+              </span>
             </div>
           ) : null}
 

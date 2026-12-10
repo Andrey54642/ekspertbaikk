@@ -41,11 +41,16 @@ function parseHistoryPage(html) {
     if (!postMatch) continue;
 
     const timeMatch = chunk.match(/<time datetime="([^"]+)"/);
-    const photoRe = /background-image:url\('([^']+)'\)/g;
+    // фото только из блоков tgme_widget_message_photo_wrap — эмодзи в тексте
+    // тоже оформлены через background-image и их нужно пропускать
     const photos = [];
-    let pm;
-    while ((pm = photoRe.exec(chunk)) !== null) {
-      if (!photos.includes(pm[1])) photos.push(pm[1]);
+    const wrapRe = /<a class="tgme_widget_message_photo_wrap"[\s\S]*?<\/a>/g;
+    let wm;
+    while ((wm = wrapRe.exec(chunk)) !== null) {
+      const urlMatch = wm[0].match(/background-image:url\('([^']+)'\)/);
+      if (urlMatch && !urlMatch[1].includes('/img/emoji/') && !photos.includes(urlMatch[1])) {
+        photos.push(urlMatch[1]);
+      }
     }
 
     const textMatch = chunk.match(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/);
