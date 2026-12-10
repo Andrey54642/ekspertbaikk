@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useBikes } from '../context/BikeContext';
-import { trackNewsView } from '../services/apiService';
+import { trackNewsView, getImageUrl } from '../services/apiService';
 import { HashtagText, formatPostDate, newsPath } from '../components/newsUtils';
 
 export default function NewsPage() {
@@ -59,13 +59,13 @@ export default function NewsPage() {
             <div className="grid grid-cols-2 gap-2 p-3">
               {post.photos.slice(0, 4).map((photo, i) => (
                 <div key={i} className={`rounded-3xl overflow-hidden bg-paper ${i === 0 ? 'col-span-2 aspect-[16/9]' : 'aspect-[4/3]'}`}>
-                  <img src={photo} alt="" className="w-full h-full object-cover" loading="lazy" />
+                  <img src={getImageUrl(photo)} alt="" className="w-full h-full object-cover" loading="lazy" />
                 </div>
               ))}
             </div>
           ) : post.photo ? (
             <div className="m-3 mb-0 rounded-3xl overflow-hidden bg-paper">
-              <img src={post.photo} alt="" className="w-full max-h-[480px] object-cover" />
+              <img src={getImageUrl(post.photo)} alt="" className="w-full max-h-[480px] object-cover" />
             </div>
           ) : null}
 
@@ -123,7 +123,7 @@ export default function NewsPage() {
                 >
                   <div className="aspect-[16/9] bg-paper overflow-hidden">
                     {p.photo ? (
-                      <img src={p.photo} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <img src={getImageUrl(p.photo)} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <i className="fas fa-paper-plane text-volt text-3xl"></i>

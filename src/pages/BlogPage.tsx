@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useBikes } from '../context/BikeContext';
 import { TelegramPost } from '../types';
+import { getImageUrl } from '../services/apiService';
 import { HashtagText, formatPostDate, newsPath } from '../components/newsUtils';
 
 type NewsFilter = 'new' | 'popular' | 'old' | 'photo';
@@ -37,7 +38,7 @@ function TelegramCard({ post }: { post: TelegramPost }) {
       <div className="m-3 mb-0 rounded-3xl bg-ink aspect-[16/9] flex items-center justify-center relative overflow-hidden">
         {post.photo ? (
           <img
-            src={post.photo}
+            src={getImageUrl(post.photo)}
             alt=""
             loading="lazy"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

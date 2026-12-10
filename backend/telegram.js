@@ -1,3 +1,7 @@
+const path = require('path');
+const fs = require('fs-extra');
+const crypto = require('crypto');
+
 const TME_HISTORY_URL = (username) => `https://t.me/s/${encodeURIComponent(username.replace(/^@/, ''))}`;
 
 function decodeEntities(html) {
@@ -87,4 +91,49 @@ async function fetchChannelPosts(username, { limit = 20, timeoutMs = 15000 } = {
   }
 }
 
-module.exports = { fetchChannelPosts, parseHistoryPage };
+async function cachePostsPhotos(posts, { uploadsDir, maxBytes = 8 * 1024 * 1024, timeoutMs = 15000, concurrency = 4 } = {}) {
+  const dir = path.join(uploadsDir, 'tg');
+  await fs.ensureDir(dir);
+
+  const cacheOne = async (url) => {
+    if (!/^https?:\/\//i.test(url)) return url;
+    const filename = crypto.createHash('md5').update(url).digest('hex') + '.jpg';
+    const localPath = path.join(dir, filename);
+    const publicPath = `/uploads/tg/${filename}`;
+    if (await fs.pathExists(localPath)) return publicPath;
+    let timer;
+    try {
+      const controller = new AbortController();
+      timer = setTimeout(() => controller.abort(), timeoutMs);
+      const resp = await fetch(url, { signal: controller.signal });
+      if (!resp.ok) return url;
+      const buf = Buffer.from(await resp.arrayBuffer());
+      if (buf.length === 0 || buf.length > maxBytes) return url;
+      await fs.writeFile(localPath, buf);
+      return publicPath;
+    } catch {
+      return url; // при сбое скачивания оставляем исходный URL
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  const urls = [...new Set(posts.flatMap((p) => (p.photos.length ? p.photos : p.photo ? [p.photo] : [])))];
+  const resolved = new Map();
+  let index = 0;
+  const workers = Array.from({ length: concurrency }, async () => {
+    while (index < urls.length) {
+      const url = urls[index++];
+      resolved.set(url, await cacheOne(url));
+    }
+  });
+  await Promise.all(workers);
+
+  return posts.map((p) => ({
+    ...p,
+    photos: p.photos.map((u) => resolved.get(u) || u),
+    photo: p.photo ? resolved.get(p.photo) || p.photo : p.photo,
+  }));
+}
+
+module.exports = { fetchChannelPosts, parseHistoryPage, cachePostsPhotos };

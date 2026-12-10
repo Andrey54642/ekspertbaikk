@@ -4,7 +4,7 @@ const cors = require('cors');
 const fs = require('fs-extra');
 const path = require('path');
 const crypto = require('crypto');
-const { fetchChannelPosts } = require('./telegram');
+const { fetchChannelPosts, cachePostsPhotos } = require('./telegram');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -227,7 +227,8 @@ async function syncTelegramPosts() {
 
   const posts = await fetchChannelPosts(username);
   const prevViews = new Map((data.telegramPosts || []).map((p) => [p.id, p.views || 0]));
-  data.telegramPosts = posts.map((p) => ({ ...p, views: prevViews.get(p.id) || 0 }));
+  const cachedPosts = await cachePostsPhotos(posts, { uploadsDir: UPLOADS_DIR });
+  data.telegramPosts = cachedPosts.map((p) => ({ ...p, views: prevViews.get(p.id) || 0 }));
   data.telegramLastSync = new Date().toISOString();
   writeData(data);
   return { success: true, count: posts.length, lastSync: data.telegramLastSync };
